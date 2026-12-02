@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App architecture
+- Keep topic chat IDs in dedicated `/chat/$threadId` URLs and store each thread's UIMessage parts in browser storage; conversation history must not enter the account database.
+- Keep AI calls behind server-only Gateway SDK boundaries and verify user sessions before text inference or Live startup; keys must never enter browser code.
+- Use owner-scoped workspace records for tasks, notes, goals, brand plans and expenses; verify mutations and request deletion/completion confirmation before reporting success.
+- Preserve the bundled Live relay/hook lifecycle and client delegation, including explicit Stop, microphone cleanup, heartbeats and final usage draining; voice transport must not be recreated on caption changes.
+- Compose chat from installed AI Elements registry primitives; source registry installation is used because the shadcn CLI's dependency resolution fails in this environment.
+- Use a manifest-only PWA without an offline service worker; installability must not interfere with previews or OAuth.

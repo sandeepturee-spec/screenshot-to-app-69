@@ -1,0 +1,11 @@
+CREATE TABLE public.workspace_items (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, kind text NOT NULL CHECK (kind IN ('task','note','goal','brand','expense')), title text NOT NULL, content text NOT NULL DEFAULT '', status text NOT NULL DEFAULT 'Not Started' CHECK (status IN ('Not Started','In Progress','Completed')), amount numeric NOT NULL DEFAULT 0 CHECK (amount >= 0), due_date date, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.workspace_items TO authenticated;
+GRANT ALL ON public.workspace_items TO service_role;
+ALTER TABLE public.workspace_items ENABLE ROW LEVEL SECURITY;
+CREATE POLICY items_owner ON public.workspace_items FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
+CREATE INDEX workspace_owner_created ON public.workspace_items(user_id, created_at DESC);
+CREATE TABLE public.assistant_settings (user_id uuid PRIMARY KEY, language text NOT NULL DEFAULT 'Hindi' CHECK (language IN ('Hindi','English','Hinglish')), spoken_replies boolean NOT NULL DEFAULT true, companion_mode boolean NOT NULL DEFAULT true, approved_preferences text NOT NULL DEFAULT '');
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.assistant_settings TO authenticated;
+GRANT ALL ON public.assistant_settings TO service_role;
+ALTER TABLE public.assistant_settings ENABLE ROW LEVEL SECURITY;
+CREATE POLICY settings_owner ON public.assistant_settings FOR ALL TO authenticated USING (user_id = (select auth.uid())) WITH CHECK (user_id = (select auth.uid()));
