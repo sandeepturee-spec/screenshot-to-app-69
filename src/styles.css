@@ -261,6 +261,7 @@
   .ai-orb.small {
     width: 44px;
     height: 44px;
+    flex-shrink: 0;
     animation: none;
   }
   .orb-ring {
@@ -406,13 +407,24 @@
   .orb-stage {
     height: 206px;
   }
-  .ai-orb {
+  .orb-stage .ai-orb {
     width: 210px;
     height: 210px;
   }
   .orb-ring {
     width: 212px;
     height: 212px;
+  }
+  .dashboard-welcome .orb-stage {
+    height: 144px;
+  }
+  .dashboard-welcome .ai-orb {
+    width: 150px;
+    height: 150px;
+  }
+  .dashboard-welcome .orb-ring {
+    width: 152px;
+    height: 152px;
   }
   .feature-card {
     padding: 15px;

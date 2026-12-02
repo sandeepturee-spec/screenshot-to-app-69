@@ -56,7 +56,10 @@ export function useLiveVoice(options: {
     if (!mounted.current || controller.current) return;
     const audio = audioRef.current;
     if (!audio) {
-      setCall((previous) => ({ ...previous, error: "Voice playback is not mounted." }));
+      setCall((previous) => ({
+        ...previous,
+        error: "आवाज़ चलाने की सुविधा तैयार नहीं है। पेज फिर खोलें।",
+      }));
       return;
     }
     let endpoint: URL;
@@ -65,7 +68,7 @@ export function useLiveVoice(options: {
       if (endpoint.protocol === "https:") endpoint.protocol = "wss:";
       if (endpoint.protocol === "http:") endpoint.protocol = "ws:";
     } catch {
-      setCall((previous) => ({ ...previous, error: "Invalid voice connection URL." }));
+      setCall((previous) => ({ ...previous, error: "वॉइस का पता सही नहीं है। पेज फिर खोलें।" }));
       return;
     }
     const voice = createLiveVoice({
@@ -95,7 +98,7 @@ export function useLiveVoice(options: {
         } else if (["app.error", "gateway.error", "error"].includes(event.type)) {
           setCall((previous) => ({
             ...previous,
-            error: event.error?.message ?? "Voice request failed.",
+            error: event.error?.message ?? "वॉइस अनुरोध पूरा नहीं हुआ। फिर कोशिश करें।",
           }));
         }
         try {
@@ -276,12 +279,12 @@ function createLiveVoice(options: LiveOptions) {
   async function applyAnswer(event: LiveEvent) {
     if (!starting() || !peer) return;
     if (answerReceived || event.transport?.type !== "webrtc" || !event.transport.sdp) {
-      throw new Error("Invalid voice session answer");
+      throw new Error("वॉइस सेवा से सही जवाब नहीं मिला। फिर कोशिश करें।");
     }
     answerReceived = true;
     clearTimeout(deadline);
     deadline = setTimeout(
-      () => fail("Voice media did not connect within 12 seconds. Start a new call to retry."),
+      () => fail("आवाज़ का कनेक्शन नहीं जुड़ा। दूसरा नेटवर्क चुनकर फिर कोशिश करें।"),
       12_000,
     );
     await peer.setRemoteDescription({ type: "answer", sdp: event.transport.sdp });
@@ -291,7 +294,15 @@ function createLiveVoice(options: LiveOptions) {
   async function gatherCandidates(connection: RTCPeerConnection) {
     if (connection.iceGatheringState === "complete") return;
     await new Promise<void>((resolve, reject) => {
-      const timeout = setTimeout(() => finish(new Error("Voice network setup timed out")), 10_000);
+      const timeout = setTimeout(
+        () =>
+          finish(
+            new Error(
+              "वॉइस के लिए नेटवर्क नहीं जुड़ सका। मोबाइल डेटा या दूसरे Wi-Fi पर कोशिश करें; VPN चालू हो तो बंद करें।",
+            ),
+          ),
+        10_000,
+      );
       function finish(error?: Error) {
         clearTimeout(timeout);
         connection.removeEventListener("icegatheringstatechange", changed);
@@ -363,9 +374,9 @@ function createLiveVoice(options: LiveOptions) {
       await gatherCandidates(connection);
       if (!starting()) return;
       const sdp = connection.localDescription?.sdp;
-      if (!sdp) throw new Error("Missing voice session offer");
+      if (!sdp) throw new Error("वॉइस का कनेक्शन तैयार नहीं हुआ। फिर कोशिश करें।");
       socket = new WebSocket(options.url);
-      deadline = setTimeout(() => fail("Voice session did not start"), 50_000);
+      deadline = setTimeout(() => fail("वॉइस सेवा शुरू नहीं हुई। फिर कोशिश करें।"), 50_000);
       socket.onopen = () => {
         if (!starting()) return release();
         send({ type: "app.start", sdp, token });
@@ -374,7 +385,9 @@ function createLiveVoice(options: LiveOptions) {
         try {
           const event: LiveEvent = JSON.parse(data);
           if (event.type === "gateway.session.created") {
-            void applyAnswer(event).catch(() => fail("Voice media negotiation failed"));
+            void applyAnswer(event).catch(() =>
+              fail("आवाज़ का कनेक्शन नहीं जुड़ा। दूसरे नेटवर्क पर फिर कोशिश करें।"),
+            );
           } else if (event.type === "session.started") {
             activate();
           } else if (event.type === "gateway.heartbeat.ack") {
@@ -401,7 +414,7 @@ function createLiveVoice(options: LiveOptions) {
           fail("Invalid voice event");
         }
       };
-      socket.onerror = () => fail("Voice connection failed");
+      socket.onerror = () => fail("वॉइस सेवा से संपर्क नहीं हुआ। इंटरनेट जाँचकर फिर कोशिश करें।");
       socket.onclose = () => {
         if (state !== "stopping" && state !== "closed") {
           options.onEvent({

@@ -9,4 +9,6 @@
 - [x] Secure AI configuration and feature testing guide
 - [x] Mobile phone assistance limited honestly to message drafts; native controls not claimed
 - [ ] Audible voice end-to-end verification — blocked by sandbox WebRTC ICE gathering (zero candidates); requires a real microphone-enabled Android/network environment
-- [ ] Published-app verification — blocked until the user publishes the app
+- [ ] Recheck mobile dashboard and authenticated chat at 384 × 679
+- [ ] Diagnose and repair the first failing voice boundary; verify cleanup and explicit retry
+- [ ] Publish with user approval and verify hosted dashboard, chat and voice boundaries

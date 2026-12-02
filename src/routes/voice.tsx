@@ -1,6 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Mic, MicOff, PhoneOff, Volume2, VolumeX, Play, ShieldCheck } from "lucide-react";
+import {
+  Mic,
+  MicOff,
+  PhoneOff,
+  Volume2,
+  VolumeX,
+  Play,
+  ShieldCheck,
+  RotateCcw,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useLiveVoice, type LiveEvent } from "@/hooks/use-live-voice";
 import { useSession } from "@/components/session-provider";
@@ -31,7 +40,9 @@ function VoicePage() {
     if (
       event.type === "app.study_schedule.plan" ||
       event.type === "session.output_transcript.delta" ||
-      event.type === "app.error"
+      event.type === "app.error" ||
+      event.type === "app.stopping" ||
+      event.type === "app.closed"
     )
       setPending(false);
     if (
@@ -111,7 +122,9 @@ function VoicePage() {
       <SectionHeading title="रिया से बात करें।" subtitle="एक आवाज़। आपका अपना AI साथी।" />
       <section className="mx-auto max-w-xl text-center">
         <RiyaOrb />
-        <h2 className="mt-5 text-xl">{labels[call.status]}</h2>
+        <h2 className="mt-5 text-xl">
+          {call.status === "closed" && call.error ? "कॉल नहीं जुड़ सकी" : labels[call.status]}
+        </h2>
         <p className="mb-6 mt-3 text-xs text-muted-foreground">हिंदी · English · Hinglish</p>
         <audio
           ref={call.audioRef}
@@ -136,7 +149,8 @@ function VoicePage() {
                 call.start();
               }}
             >
-              <Mic /> बातचीत शुरू करें
+              {call.error && canStart ? <RotateCcw /> : <Mic />}{" "}
+              {call.error && canStart ? "फिर कोशिश करें" : "बातचीत शुरू करें"}
             </Button>
             <Button
               variant="outline"

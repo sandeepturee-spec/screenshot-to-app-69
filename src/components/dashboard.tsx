@@ -72,7 +72,7 @@ export function Dashboard() {
       </div>
       <div className="dashboard-columns">
         <div className="min-w-0">
-          <section className="mb-8 text-center">
+          <section className="dashboard-welcome mb-8 text-center">
             <RiyaOrb />
             <div className="mx-auto mb-5 mt-3 flex w-fit items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1.5 text-[9px] text-accent-foreground">
               <span className="size-1.5 rounded-full bg-primary" /> BK RIYA · आपकी AI साथी
