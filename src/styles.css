@@ -416,13 +416,24 @@
     height: 212px;
   }
   .dashboard-welcome .orb-stage {
-    height: 144px;
+    height: 124px;
   }
   .dashboard-welcome .ai-orb {
     width: 150px;
     height: 150px;
   }
   .dashboard-welcome .orb-ring {
+    width: 152px;
+    height: 152px;
+  }
+  .voice-stage .orb-stage {
+    height: 144px;
+  }
+  .voice-stage .ai-orb {
+    width: 150px;
+    height: 150px;
+  }
+  .voice-stage .orb-ring {
     width: 152px;
     height: 152px;
   }

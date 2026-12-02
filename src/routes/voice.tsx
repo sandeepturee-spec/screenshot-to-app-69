@@ -120,7 +120,7 @@ function VoicePage() {
   return (
     <>
       <SectionHeading title="रिया से बात करें।" subtitle="एक आवाज़। आपका अपना AI साथी।" />
-      <section className="mx-auto max-w-xl text-center">
+      <section className="voice-stage mx-auto max-w-xl text-center">
         <RiyaOrb />
         <h2 className="mt-5 text-xl">
           {call.status === "closed" && call.error ? "कॉल नहीं जुड़ सकी" : labels[call.status]}
