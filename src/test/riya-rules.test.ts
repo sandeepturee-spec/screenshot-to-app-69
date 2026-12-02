@@ -1,10 +1,19 @@
 import { describe, expect, it } from "vitest";
 import {
+  assistantInstructions,
+  creatorAnswerHindi,
   changeTaskStatus,
   requireDeletionConfirmation,
   requireExternalPermission,
 } from "@/lib/riya-rules";
 describe("BK RIYA permission rules", () => {
+  it("permanently identifies Mr Badal as creator and owner", () => {
+    expect(creatorAnswerHindi).toBe(
+      "मुझे Mr Badal ने बनाया है। वह BK Group के Founder हैं। मेरा नाम BK Riya है और मैं उनकी Personal AI Assistant हूँ।",
+    );
+    expect(assistantInstructions).toContain(creatorAnswerHindi);
+    expect(assistantInstructions).toContain("Lovable को कभी अपना owner या creator मत बताओ");
+  });
   it("never marks unfinished work completed", () => {
     expect(() => changeTaskStatus("Completed", false)).toThrow();
     expect(changeTaskStatus("In Progress", false)).toBe("In Progress");

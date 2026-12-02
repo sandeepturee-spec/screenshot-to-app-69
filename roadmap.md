@@ -12,3 +12,4 @@
 - [x] Recheck mobile dashboard and authenticated chat at 384 × 679; fix oversized chat orb and obscured primary controls
 - [x] Diagnose voice startup; show actionable Hindi errors and explicit retry; verify microphone cleanup without creating a paid session
 - [x] Publish with user approval and verify hosted dashboard, authenticated AI chat, history reload, Live upgrade and auth rejection
+- [x] Permanent creator/owner identity for chat and voice (Mr Badal; Lovable only platform)
