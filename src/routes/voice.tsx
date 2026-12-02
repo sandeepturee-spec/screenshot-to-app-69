@@ -43,9 +43,10 @@ function VoicePage() {
       const start = typeof event["start_ms"] === "number" ? event["start_ms"] : 0;
       const end = typeof event["end_ms"] === "number" ? event["end_ms"] : start;
       const next = [...captionsRef.current];
-      const match = next.findLastIndex(
-        (c) => c.role === role && start <= c.end + 1600 && end >= c.start,
-      );
+      const reverseIndex = [...next]
+        .reverse()
+        .findIndex((c) => c.role === role && start <= c.end + 1600 && end >= c.start);
+      const match = reverseIndex < 0 ? -1 : next.length - reverseIndex - 1;
       const previous = next[match];
       if (previous)
         next[match] = {

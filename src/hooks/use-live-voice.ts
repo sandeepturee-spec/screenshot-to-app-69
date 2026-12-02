@@ -415,9 +415,11 @@ function createLiveVoice(options: LiveOptions) {
       fail(
         error instanceof DOMException && error.name === "NotAllowedError"
           ? "माइक्रोफ़ोन की अनुमति नहीं मिली। फ़ोन के ब्राउज़र में अनुमति दें।"
-          : error instanceof Error
-            ? error.message
-            : "माइक्रोफ़ोन शुरू नहीं हुआ।",
+          : error instanceof DOMException && error.name === "NotFoundError"
+            ? "इस डिवाइस में माइक्रोफ़ोन नहीं मिला। माइक्रोफ़ोन वाला फ़ोन या कंप्यूटर इस्तेमाल करें।"
+            : error instanceof Error
+              ? error.message
+              : "माइक्रोफ़ोन शुरू नहीं हुआ।",
       );
     }
   }

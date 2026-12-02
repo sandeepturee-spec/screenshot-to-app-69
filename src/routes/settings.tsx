@@ -98,15 +98,13 @@ function SettingsForm({
         )
           return;
         setBusy(true);
-        const { error } = await supabase
-          .from("assistant_settings")
-          .upsert({
-            user_id: userId,
-            language,
-            companion_mode: companion,
-            spoken_replies: spoken,
-            approved_preferences: preferences,
-          });
+        const { error } = await supabase.from("assistant_settings").upsert({
+          user_id: userId,
+          language,
+          companion_mode: companion,
+          spoken_replies: spoken,
+          approved_preferences: preferences,
+        });
         if (error) toast.error("सेटिंग्स नहीं बचीं।");
         else {
           toast.success("आपकी सेटिंग्स सुरक्षित बच गईं।");
