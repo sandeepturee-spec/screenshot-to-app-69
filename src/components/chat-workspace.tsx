@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { UIMessage, ChatStatus } from "ai";
-import { Plus, Trash2, MessageCircle, Volume2, Copy, ShieldCheck } from "lucide-react";
+import { Plus, Trash2, MessageCircle, Volume2, Copy, ShieldCheck, Square } from "lucide-react";
 import { toast } from "sonner";
+import { speakOnDevice } from "@/lib/device-speech";
 import { supabase } from "@/integrations/supabase/client";
 import {
   readThreads,
@@ -308,6 +309,24 @@ function ChatWindow({
               </MessageContent>
               {m.role === "assistant" && status === "ready" && (
                 <MessageActions>
+                  <MessageAction
+                    tooltip="उत्तर सुनें"
+                    onClick={() =>
+                      speakOnDevice(
+                        textOf(m),
+                        () => toast.error("फ़ोन पर आवाज़ नहीं चली। Chrome और मीडिया आवाज़ जाँचें।"),
+                        () => {},
+                      )
+                    }
+                  >
+                    <Volume2 />
+                  </MessageAction>
+                  <MessageAction
+                    tooltip="आवाज़ रोकें"
+                    onClick={() => window.speechSynthesis?.cancel()}
+                  >
+                    <Square />
+                  </MessageAction>
                   <MessageAction
                     tooltip="उत्तर कॉपी करें"
                     onClick={() =>

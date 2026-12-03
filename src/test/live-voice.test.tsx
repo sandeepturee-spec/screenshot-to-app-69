@@ -86,4 +86,72 @@ describe("voice startup cleanup", () => {
     expect(hook.result.current.status).toBe("closed");
     expect(hook.result.current.hasConnected).toBe(false);
   });
+
+  it("offers explicit playback recovery when Android blocks autoplay and silences Stop", async () => {
+    const track = { stop: vi.fn(), addEventListener: vi.fn(), enabled: true };
+    const stream = { getTracks: () => [track], getAudioTracks: () => [track] };
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia: async () => stream } });
+    const listeners = new Map<string, (event: { track: typeof track }) => void>();
+    class Peer {
+      iceGatheringState = "complete";
+      connectionState = "connected";
+      localDescription = { sdp: "offer" };
+      addTrack = vi.fn();
+      addEventListener = (name: string, listener: (event: { track: typeof track }) => void) =>
+        listeners.set(name, listener);
+      createDataChannel = () => ({ readyState: "open", addEventListener: vi.fn(), close: vi.fn() });
+      createOffer = async () => ({ type: "offer", sdp: "offer" });
+      setLocalDescription = async () => {};
+      setRemoteDescription = async () => {};
+      close = vi.fn();
+    }
+    let socket: Socket | undefined;
+    class Socket {
+      static OPEN = 1;
+      readyState = 1;
+      onopen?: () => void;
+      onmessage?: (event: { data: string }) => void;
+      send = vi.fn();
+      close = vi.fn();
+      constructor() {
+        socket = this;
+      }
+    }
+    vi.stubGlobal("RTCPeerConnection", Peer);
+    vi.stubGlobal("WebSocket", Socket);
+    vi.stubGlobal(
+      "MediaStream",
+      class {
+        constructor(public tracks: unknown[]) {}
+      },
+    );
+    const hook = mount();
+    const audio = hook.result.current.audioRef.current;
+    if (!audio) throw new Error("Missing audio element");
+    const play = vi
+      .spyOn(audio, "play")
+      .mockRejectedValueOnce(new DOMException("Blocked", "NotAllowedError"))
+      .mockResolvedValue(undefined);
+    const pause = vi.spyOn(audio, "pause").mockImplementation(() => {});
+    await act(async () => hook.result.current.start());
+    await act(async () => {
+      socket?.onopen?.();
+      socket?.onmessage?.({
+        data: JSON.stringify({
+          type: "gateway.session.created",
+          transport: { type: "webrtc", sdp: "answer" },
+        }),
+      });
+      listeners.get("track")?.({ track });
+    });
+    expect(hook.result.current.status).toBe("connected");
+    expect(hook.result.current.playbackBlocked).toBe(true);
+    await act(async () => hook.result.current.resumePlayback());
+    expect(play).toHaveBeenCalledTimes(2);
+    expect(hook.result.current.playbackBlocked).toBe(false);
+    act(() => hook.result.current.stop());
+    expect(track.stop).toHaveBeenCalled();
+    expect(pause).toHaveBeenCalled();
+    expect(audio.srcObject).toBeNull();
+  });
 });

@@ -35,4 +35,4 @@ use the editor.
 - Use owner-scoped workspace records for tasks, notes, goals, brand plans and expenses; verify mutations and request deletion/completion confirmation before reporting success.
 - Preserve the bundled Live relay/hook lifecycle and client delegation, including explicit Stop, microphone cleanup, heartbeats and final usage draining; voice transport must not be recreated on caption changes.
 - Compose chat from installed AI Elements registry primitives; source registry installation is used because the shadcn CLI's dependency resolution fails in this environment.
-- Use a manifest-only PWA without an offline service worker; installability must not interfere with previews or OAuth.
+- Use vite-plugin-pwa generateSW with one preview-guarded registration wrapper; cache only public screens and hashed assets, never auth, OAuth, private workspace or AI responses, to preserve security and fresh published updates.

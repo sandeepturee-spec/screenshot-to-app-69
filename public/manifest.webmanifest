@@ -1,1 +1,22 @@
-{"name":"BK RIYA — आपकी AI साथी","short_name":"BK RIYA","start_url":"/","scope":"/","display":"standalone","background_color":"#0c0b10","theme_color":"#0c0b10","lang":"hi","icons":[{"src":"/icons/riya-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/icons/riya-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
+{
+  "id": "/",
+  "name": "BK RIYA",
+  "short_name": "BK RIYA",
+  "description": "Mr Badal की निजी AI साथी",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0c0b10",
+  "theme_color": "#0c0b10",
+  "lang": "hi",
+  "icons": [
+    { "src": "/icons/riya-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/riya-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    {
+      "src": "/icons/riya-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

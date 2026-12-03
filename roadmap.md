@@ -13,3 +13,6 @@
 - [x] Diagnose voice startup; show actionable Hindi errors and explicit retry; verify microphone cleanup without creating a paid session
 - [x] Publish with user approval and verify hosted dashboard, authenticated AI chat, history reload, Live upgrade and auth rejection
 - [x] Permanent creator/owner identity for chat and voice (Mr Badal; Lovable only platform)
+- [x] Android preparation: existing branded icon, Chrome splash metadata, manifest, guarded generateSW configuration and Chrome installation guide
+- [x] Verify mobile installation screens, offline safeguards, authenticated chat reload and voice startup/playback recovery tests
+- [ ] Publish Android revision and verify generated /sw.js, real offline reopening and installed launch — waiting for publication approval; published /sw.js still returns 404

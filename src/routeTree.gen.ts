@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BrandRouteImport } from './routes/brand'
 import { Route as ChatRouteImport } from './routes/chat'
+import { Route as InstallRouteImport } from './routes/install'
 import { Route as LearnRouteImport } from './routes/learn'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -40,6 +41,11 @@ const BrandRoute = BrandRouteImport.update({
 const ChatRoute = ChatRouteImport.update({
   id: '/chat',
   path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InstallRoute = InstallRouteImport.update({
+  id: '/install',
+  path: '/install',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearnRoute = LearnRouteImport.update({
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/brand': typeof BrandRoute
   '/chat': typeof ChatRouteWithChildren
+  '/install': typeof InstallRoute
   '/learn': typeof LearnRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
@@ -101,6 +108,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/brand': typeof BrandRoute
+  '/install': typeof InstallRoute
   '/learn': typeof LearnRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
@@ -116,6 +124,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/brand': typeof BrandRoute
   '/chat': typeof ChatRouteWithChildren
+  '/install': typeof InstallRoute
   '/learn': typeof LearnRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
@@ -132,6 +141,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/brand'
     | '/chat'
+    | '/install'
     | '/learn'
     | '/reset-password'
     | '/settings'
@@ -145,6 +155,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/brand'
+    | '/install'
     | '/learn'
     | '/reset-password'
     | '/settings'
@@ -159,6 +170,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/brand'
     | '/chat'
+    | '/install'
     | '/learn'
     | '/reset-password'
     | '/settings'
@@ -174,6 +186,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BrandRoute: typeof BrandRoute
   ChatRoute: typeof ChatRouteWithChildren
+  InstallRoute: typeof InstallRoute
   LearnRoute: typeof LearnRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
@@ -210,6 +223,13 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/install': {
+      id: '/install'
+      path: '/install'
+      fullPath: '/install'
+      preLoaderRoute: typeof InstallRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learn': {
@@ -288,6 +308,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BrandRoute: BrandRoute,
   ChatRoute: ChatRouteWithChildren,
+  InstallRoute: InstallRoute,
   LearnRoute: LearnRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,

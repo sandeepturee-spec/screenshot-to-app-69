@@ -129,6 +129,7 @@ function VoicePage() {
         <audio
           ref={call.audioRef}
           controls
+          playsInline
           muted={speakerMuted}
           className="mx-auto mb-5 h-10 w-full max-w-xs"
         />
@@ -169,7 +170,10 @@ function VoicePage() {
               className="size-11"
               title={speakerMuted ? "आवाज़ चालू करें" : "बोलना रोकें"}
               aria-label={speakerMuted ? "आवाज़ चालू करें" : "बोलना रोकें"}
-              onClick={() => setSpeakerMuted(!speakerMuted)}
+              onClick={() => {
+                setSpeakerMuted(!speakerMuted);
+                if (speakerMuted) call.resumePlayback();
+              }}
             >
               {speakerMuted ? <VolumeX /> : <Volume2 />}
             </Button>

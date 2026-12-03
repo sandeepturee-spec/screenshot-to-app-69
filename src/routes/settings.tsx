@@ -65,10 +65,11 @@ function Settings() {
           कॉल करना, नोटिफ़िकेशन पढ़ना और अपने आप संदेश भेजना अभी उपलब्ध नहीं है। इन सुविधाओं के लिए
           अलग Android ऐप और स्पष्ट अनुमतियाँ चाहिए। रिया अभी संदेश का मसौदा बना सकती है।
         </p>
-        <p className="mt-6 text-xs text-muted-foreground">
-          होम स्क्रीन पर जोड़ने के लिए Chrome के मेनू में “Add to Home screen” चुनें, जहाँ उपलब्ध
-          हो।
-        </p>
+        <Button asChild variant="outline" className="mt-6">
+          <Link to="/install">
+            <Smartphone /> Android पर इंस्टॉल करें
+          </Link>
+        </Button>
       </section>
     </>
   );
