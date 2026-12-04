@@ -125,6 +125,7 @@
   body {
     margin: 0;
     background: var(--background);
+    text-shadow: 0 1px 2px color-mix(in oklab, var(--background) 60%, transparent);
     color: var(--foreground);
     font-family: var(--font-sans);
   }
@@ -151,6 +152,31 @@
   }
   .app-frame {
     min-height: 100dvh;
+    position: relative;
+    isolation: isolate;
+  }
+  .photo-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--background);
+  }
+  .photo-backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+  }
+  .photo-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--background) 55%, transparent) 0%,
+      color-mix(in oklab, var(--background) 35%, transparent) 40%,
+      color-mix(in oklab, var(--background) 85%, transparent) 100%
+    );
   }
   .side-nav {
     position: fixed;
@@ -158,7 +184,8 @@
     bottom: 0;
     left: 0;
     width: 236px;
-    background: var(--sidebar);
+    background: color-mix(in oklab, var(--sidebar) 72%, transparent);
+    backdrop-filter: blur(14px);
     border-right: 1px solid var(--border);
     z-index: 30;
     display: flex;
@@ -283,7 +310,8 @@
     flex-direction: column;
     gap: 14px;
     border: 1px solid var(--border);
-    background: var(--card);
+    background: color-mix(in oklab, var(--card) 70%, transparent);
+    backdrop-filter: blur(10px);
     padding: 20px;
     border-radius: 8px;
     transition:
@@ -308,7 +336,8 @@
   }
   .subtle-panel {
     border: 1px solid var(--border);
-    background: var(--card);
+    background: color-mix(in oklab, var(--card) 72%, transparent);
+    backdrop-filter: blur(10px);
     border-radius: 8px;
   }
   .form-field {
@@ -452,7 +481,8 @@
     display: flex;
     align-items: center;
     justify-content: space-around;
-    background: var(--sidebar);
+    background: color-mix(in oklab, var(--sidebar) 75%, transparent);
+    backdrop-filter: blur(14px);
     border-top: 1px solid var(--border);
     z-index: 40;
   }
@@ -498,4 +528,10 @@
     transition: none !important;
     scroll-behavior: auto !important;
   }
+}
+.dashboard-welcome .orb-stage {
+  display: none;
+}
+.dashboard-welcome {
+  padding-top: 38vh;
 }

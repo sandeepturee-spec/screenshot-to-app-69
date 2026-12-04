@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import portrait from "@/assets/badal_portrait.jpg.asset.json";
 const navigation = [
   { to: "/", label: "डैशबोर्ड", en: "Dashboard", icon: LayoutDashboard },
   { to: "/chat", label: "रिया से बातचीत", en: "AI Chat", icon: MessageCircle },
@@ -25,6 +26,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const current = navigation.find((n) => (n.to === "/" ? path === "/" : path.startsWith(n.to)));
   return (
     <div className="app-frame">
+      <div className="photo-backdrop" aria-hidden="true">
+        <img src={portrait.url} alt="" />
+      </div>
       <aside className="side-nav">
         <Link to="/" className="flex items-center gap-3">
           <span className="brand-mark">R</span>
