@@ -1,5 +1,5 @@
 import { authenticatedAIClient } from "./ai-auth.server";
-import { assistantInstructions } from "./riya-rules";
+import { voiceStyleInstructions, assistantInstructions } from "./riya-rules";
 
 import {
   connectLive,
@@ -96,6 +96,8 @@ export function handleLiveRequest(request: Request): Response {
 
 const conversationInstructions =
   assistantInstructions +
+  " " +
+  voiceStyleInstructions +
   `
 Backchannel policy: Use moderate listening sounds without taking over.
 Interruption policy: Stop your answer and listen when the user interrupts, but retain the backend task.
