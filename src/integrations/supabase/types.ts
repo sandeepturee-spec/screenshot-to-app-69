@@ -14,6 +14,43 @@ export type Database = {
   }
   public: {
     Tables: {
+      assistant_memories: {
+        Row: {
+          category: string
+          consent_given: boolean
+          content: string
+          created_at: string
+          id: string
+          sensitive: boolean
+          sensitive_consent: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          consent_given?: boolean
+          content: string
+          created_at?: string
+          id?: string
+          sensitive?: boolean
+          sensitive_consent?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          consent_given?: boolean
+          content?: string
+          created_at?: string
+          id?: string
+          sensitive?: boolean
+          sensitive_consent?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       assistant_settings: {
         Row: {
           approved_preferences: string

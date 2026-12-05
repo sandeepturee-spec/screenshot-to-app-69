@@ -8,6 +8,13 @@
       "when": 1796232414771,
       "tag": "0000_riya_private_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796457121556,
+      "tag": "0001_create_assistant_memories",
+      "breakpoints": true
     }
   ]
 }

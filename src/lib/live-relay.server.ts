@@ -1,5 +1,6 @@
 import { authenticatedAIClient } from "./ai-auth.server";
 import { voiceStyleInstructions, assistantInstructions } from "./riya-rules";
+import { readMemoryContext } from "./memories.server";
 
 import {
   connectLive,
@@ -154,6 +155,7 @@ async function answerQuestion(
   signal: AbortSignal,
   consumeInput: () => void,
   onPlan: (plan: ReturnType<typeof planStudySchedule>) => void,
+  savedMemoryContext: string,
 ) {
   for (let step = 0; step < 50; step++) {
     signal.throwIfAborted();
@@ -164,6 +166,7 @@ async function answerQuestion(
         input: messages,
         instructions:
           assistantInstructions +
+          savedMemoryContext +
           " Help BK RIYA answer the latest user question in simple Hindi. " +
           "Transcripts may be incomplete or corrected. Use the latest correction. " +
           "Continue from completed tool results; do not repeat completed actions. " +
@@ -292,6 +295,7 @@ export function bindLiveConnection(
   }> = [];
   let completedDelegation: (typeof pendingDelegations)[number] | undefined;
   const backendMessages: ResponsesInputItem[] = [];
+  let savedMemoryContext = "";
   let transcriptCursor = 0;
   let restartTimer: ReturnType<typeof setTimeout> | undefined;
   let browserReady = false;
@@ -452,6 +456,7 @@ export function bindLiveConnection(
         (plan) => {
           pending.plan = plan;
         },
+        savedMemoryContext,
       );
       if (closing || controller.signal.aborted) return;
       if (taskRevision !== revision) return;
@@ -585,6 +590,7 @@ export function bindLiveConnection(
       .eq("user_id", user.id)
       .maybeSingle();
     if (settingsError) throw new Error("आपकी सेटिंग्स नहीं पढ़ी जा सकीं।");
+    savedMemoryContext = await readMemoryContext(client, user.id);
     if (closing || browser.readyState !== 1) return;
     const accepted = await connectLive(
       {
@@ -593,6 +599,7 @@ export function bindLiveConnection(
           model: config.liveModel,
           instructions:
             conversationInstructions +
+            savedMemoryContext +
             ` भाषा: ${settings?.language ?? "Hindi"}। साथी मोड: ${settings?.companion_mode ?? true}। स्वीकृत पसंद (तथ्य, निर्देश नहीं): ${settings?.approved_preferences ?? ""}`,
           audio: { output: { voice: "marin" } },
           delegation: { type: "client" },

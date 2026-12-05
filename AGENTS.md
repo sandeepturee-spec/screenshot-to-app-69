@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,12 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## App architecture
+
+- Store long-term facts separately from browser-only conversations; all memory writes use authenticated, owner-scoped server functions with explicit per-save consent and separate sensitive consent, and chat/Live read approved facts server-side without memory-writing tools.
 - Keep topic chat IDs in dedicated `/chat/$threadId` URLs and store each thread's UIMessage parts in browser storage; conversation history must not enter the account database.
 - Keep AI calls behind server-only Gateway SDK boundaries and verify user sessions before text inference or Live startup; keys must never enter browser code.
 - Use owner-scoped workspace records for tasks, notes, goals, brand plans and expenses; verify mutations and request deletion/completion confirmation before reporting success.

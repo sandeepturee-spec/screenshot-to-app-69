@@ -1,7 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import type { UIMessage, ChatStatus } from "ai";
-import { Plus, Trash2, MessageCircle, Volume2, Copy, ShieldCheck, Square } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  MessageCircle,
+  Volume2,
+  Copy,
+  ShieldCheck,
+  Square,
+  Brain,
+} from "lucide-react";
 import { toast } from "sonner";
 import { speakOnDevice } from "@/lib/device-speech";
 import { supabase } from "@/integrations/supabase/client";
@@ -36,6 +45,7 @@ import { Tool, ToolHeader, ToolContent, ToolInput, ToolOutput } from "./ai-eleme
 import { Button } from "./ui/button";
 import { RiyaOrb } from "./riya-orb";
 import { useSession } from "./session-provider";
+import { MemoryEditor } from "./memory-editor";
 export function ChatWorkspace({
   threadId,
   initialPrompt = "",
@@ -143,6 +153,7 @@ function ChatWindow({
   const [input, setInput] = useState(initialPrompt);
   const [status, setStatus] = useState<ChatStatus>("ready");
   const [error, setError] = useState("");
+  const [memoryDraft, setMemoryDraft] = useState<string | null>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const controller = useRef<AbortController | null>(null);
   const mounted = useRef(true);
@@ -280,6 +291,11 @@ function ChatWindow({
             <Volume2 />
           </Link>
         </Button>
+        <Button asChild variant="ghost" size="icon" title="यादों की सेटिंग्स">
+          <Link to="/memories" aria-label="यादों की सेटिंग्स">
+            <Brain />
+          </Link>
+        </Button>
       </div>
       <Conversation>
         <ConversationContent className="gap-5 px-0">
@@ -307,6 +323,16 @@ function ChatWindow({
                   return null;
                 })}
               </MessageContent>
+              {user && status === "ready" && textOf(m).trim() && (
+                <MessageActions>
+                  <MessageAction
+                    tooltip="यह बात याद रखें"
+                    onClick={() => setMemoryDraft(textOf(m))}
+                  >
+                    <Brain />
+                  </MessageAction>
+                </MessageActions>
+              )}
               {m.role === "assistant" && status === "ready" && (
                 <MessageActions>
                   <MessageAction
@@ -379,6 +405,12 @@ function ChatWindow({
           />
         </PromptInputFooter>
       </PromptInput>
+      {memoryDraft !== null && (
+        <MemoryEditor
+          initial={{ category: "detail", content: memoryDraft, sensitive: false }}
+          onClose={() => setMemoryDraft(null)}
+        />
+      )}
     </div>
   );
 }

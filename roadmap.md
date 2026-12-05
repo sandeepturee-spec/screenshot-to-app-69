@@ -1,5 +1,15 @@
 # BK RIYA first version
 
+## Long-term memory upgrade
+
+- [x] Consent-based private memory storage and owner-only access
+- [x] Memory settings: view, add, edit, delete and save selected chat details
+- [x] Supply approved memories to future text, Live voice and delegated voice answers
+- [x] Verify consent, sensitive consent, account isolation, mobile management, reload and deletion
+- [ ] Live AI recall verification — blocked by unavailable AI credits; server-side approved-fact read tests pass, audible voice also requires a microphone-enabled device
+
+## Existing release checklist
+
 - [x] Dashboard and mobile navigation
 - [x] Warm girlfriend-like AI companion personality with clear AI identity
 - [x] Secure AI text chat — separate topic URLs, browser-only history, two-topic reload and context checks

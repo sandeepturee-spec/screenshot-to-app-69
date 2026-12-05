@@ -26,6 +26,7 @@ describe("Android offline safety", () => {
     for (const path of [
       "/auth",
       "/settings",
+      "/memories",
       "/tasks",
       "/brand",
       "/chat/private-thread",

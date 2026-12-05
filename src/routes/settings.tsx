@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ShieldCheck, Save, Smartphone } from "lucide-react";
+import { ShieldCheck, Save, Smartphone, Brain } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/components/session-provider";
@@ -51,6 +51,12 @@ function Settings() {
         <SettingsForm key={JSON.stringify(query.data)} initial={query.data} userId={user.id} />
       )}
       <section className="mt-10 max-w-xl border-t border-border pt-6">
+        <Button asChild variant="outline" className="mb-6">
+          <Link to="/memories">
+            <Brain />
+            यादों की सेटिंग्स
+          </Link>
+        </Button>
         <div className="mb-4 flex gap-2 text-sm">
           <ShieldCheck className="size-4 text-success" /> सुरक्षित और स्पष्ट
         </div>
