@@ -1,5 +1,12 @@
 # BK RIYA first version
 
+## Approved free Gemini alternative
+
+- [ ] Replace text inference with authenticated Gemini free-tier integration, without paid fallback
+- [ ] Add foreground Hindi voice using Gemini replies and device speech, preserving existing Live implementation
+- [ ] Test chat/voice errors, context and microphone cleanup
+- [ ] Verify real Gemini replies — API key not supplied; secure form was dismissed
+
 ## Long-term memory upgrade
 
 - [x] Consent-based private memory storage and owner-only access

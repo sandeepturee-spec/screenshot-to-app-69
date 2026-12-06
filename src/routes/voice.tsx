@@ -6,12 +6,12 @@ import {
   PhoneOff,
   Volume2,
   VolumeX,
-  Play,
   ShieldCheck,
   RotateCcw,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useLiveVoice, type LiveEvent } from "@/hooks/use-live-voice";
+import type { LiveEvent } from "@/hooks/use-live-voice";
+import { useFreeVoice } from "@/hooks/use-free-voice";
 import { useSession } from "@/components/session-provider";
 import { RiyaOrb } from "@/components/riya-orb";
 import { Button } from "@/components/ui/button";
@@ -29,20 +29,18 @@ type Caption = { role: "user" | "assistant"; text: string; start: number; end: n
 function VoicePage() {
   const { user } = useSession();
   const [captions, setCaptions] = useState<Caption[]>([]);
-  const [seconds, setSeconds] = useState<number | null>(null);
   const [speakerMuted, setSpeakerMuted] = useState(false);
   const [pending, setPending] = useState(false);
   const captionsRef = useRef<Caption[]>([]);
   const onEvent = useCallback((event: LiveEvent) => {
-    if (event.type === "gateway.session.created") setSeconds(15);
-    if (typeof event.usage?.seconds === "number") setSeconds(Math.max(15, event.usage.seconds));
     if (event.type === "app.delegation.pending") setPending(true);
     if (
       event.type === "app.study_schedule.plan" ||
       event.type === "session.output_transcript.delta" ||
       event.type === "app.error" ||
       event.type === "app.stopping" ||
-      event.type === "app.closed"
+      event.type === "app.closed" ||
+      event.type === "app.free.ready"
     )
       setPending(false);
     if (
@@ -83,7 +81,8 @@ function VoicePage() {
     if (!session) throw new Error("आवाज़ से बात करने के लिए लॉगिन करें।");
     return session.access_token;
   }, []);
-  const call = useLiveVoice({ getAccessToken, onEvent });
+  const call = useFreeVoice({ getAccessToken, onEvent });
+  useEffect(() => { call.setSpeakerMuted(speakerMuted); }, [speakerMuted, call.setSpeakerMuted]);
   useEffect(() => {
     try {
       const parsed: unknown = JSON.parse(localStorage.getItem("bk-riya-voice-history") ?? "[]");
@@ -112,7 +111,7 @@ function VoicePage() {
   const canStart = call.status === "idle" || call.status === "closed";
   const labels = {
     idle: "जब चाहें, मैं यहाँ हूँ",
-    connecting: "माइक्रोफ़ोन और कॉल जोड़ रहे हैं…",
+    connecting: "Gemini और माइक्रोफ़ोन तैयार कर रहे हैं…",
     connected: "बातचीत जारी है",
     stopping: "कॉल बंद हो रही है…",
     closed: "कॉल समाप्त",
@@ -126,13 +125,7 @@ function VoicePage() {
           {call.status === "closed" && call.error ? "कॉल नहीं जुड़ सकी" : labels[call.status]}
         </h2>
         <p className="mb-6 mt-3 text-xs text-muted-foreground">हिंदी · English · Hinglish</p>
-        <audio
-          ref={call.audioRef}
-          controls
-          playsInline
-          muted={speakerMuted}
-          className="mx-auto mb-5 h-10 w-full max-w-xs"
-        />
+        <p className="mb-5 text-xs leading-6 text-muted-foreground">Gemini · सीमित मुफ्त उपयोग · फ़ोन की उपलब्ध आवाज़<br />आवाज़ पहचान के लिए इंटरनेट चाहिए; स्क्रीन बंद होने पर सुनना बंद होगा।</p>
         {!user ? (
           <Button asChild variant="neon">
             <Link to="/auth">बात करने के लिए लॉगिन करें</Link>
@@ -146,8 +139,8 @@ function VoicePage() {
               onClick={() => {
                 captionsRef.current = [];
                 setCaptions([]);
-                setSeconds(null);
                 call.start();
+                call.setSpeakerMuted(speakerMuted);
               }}
             >
               {call.error && canStart ? <RotateCcw /> : <Mic />}{" "}
@@ -172,7 +165,6 @@ function VoicePage() {
               aria-label={speakerMuted ? "आवाज़ चालू करें" : "बोलना रोकें"}
               onClick={() => {
                 setSpeakerMuted(!speakerMuted);
-                if (speakerMuted) call.resumePlayback();
               }}
             >
               {speakerMuted ? <VolumeX /> : <Volume2 />}
@@ -183,17 +175,12 @@ function VoicePage() {
               className="size-11"
               title="कॉल समाप्त करें"
               aria-label="कॉल समाप्त करें"
-              disabled={canStart || call.status === "stopping"}
+              disabled={canStart}
               onClick={call.stop}
             >
               <PhoneOff />
             </Button>
           </div>
-        )}
-        {call.playbackBlocked && (
-          <Button variant="outline" className="mt-4" onClick={call.resumePlayback}>
-            <Play /> रिया की आवाज़ सुनें
-          </Button>
         )}
         {call.error && (
           <p role="alert" className="mt-5 text-sm leading-6 text-amber">
@@ -208,12 +195,6 @@ function VoicePage() {
         <p className="mt-6 flex items-center justify-center gap-2 text-[10px] text-muted-foreground">
           <ShieldCheck className="size-3" /> अनुमति मिलने पर ही माइक्रोफ़ोन चालू होगा
         </p>
-        {seconds !== null && (
-          <p className="mt-3 text-[10px] text-muted-foreground">
-            वॉइस उपयोग: {seconds.toFixed(0)} सेकंड · कॉल शुरू होने पर न्यूनतम 15 सेकंड शुल्क
-            {call.finalized === false ? " · अंतिम उपयोग की पुष्टि नहीं मिली" : ""}
-          </p>
-        )}
       </section>
       {captions.length > 0 && (
         <section className="mx-auto mt-8 max-w-xl border-t border-border pt-5">
