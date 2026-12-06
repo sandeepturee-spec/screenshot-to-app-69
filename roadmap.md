@@ -8,6 +8,14 @@
 - [x] Verify consent, sensitive consent, account isolation, mobile management, reload and deletion
 - [ ] Live AI recall verification — blocked by unavailable AI credits; server-side approved-fact read tests pass, audible voice also requires a microphone-enabled device
 
+## Voice and Chat payment diagnosis
+
+- [x] Check AI credit availability (0 spendable), configured managed key and recent requests (no recent Gateway/deployed records available; pending generations cannot be confirmed)
+- [x] Replace raw payment errors with actionable Hindi messages without changing voice transport
+- [x] Offer Gemini's limited free tier with privacy warning; switching requires user choice and a securely supplied Google AI API key, no paid service activated
+- [x] Verify real Chat HTTP 402 with preserved input; recovery-only simulated retest verifies reload history; voice payment cleanup unit test passes
+- [ ] Restore working AI replies and audible voice — blocked by available credits or user's approved alternative API key; real-device microphone/media verification remains required
+
 ## Existing release checklist
 
 - [x] Dashboard and mobile navigation

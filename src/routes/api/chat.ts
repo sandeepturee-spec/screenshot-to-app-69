@@ -4,6 +4,7 @@ import { streamResponse, GatewayError, type ResponsesInputItem } from "@lovable.
 import { authenticatedAIClient } from "@/lib/ai-auth.server";
 import { assistantInstructions } from "@/lib/riya-rules";
 import { readMemoryContext } from "@/lib/memories.server";
+import { aiPaymentMessage } from "@/lib/ai-errors";
 const bodySchema = z.object({
   messages: z
     .array(
@@ -74,7 +75,7 @@ export const Route = createFileRoute("/api/chat")({
                   type: "error",
                   error:
                     error instanceof GatewayError && error.httpStatus === 402
-                      ? "AI क्रेडिट उपलब्ध नहीं हैं। खाते के मालिक को क्रेडिट जोड़ने होंगे।"
+                      ? aiPaymentMessage
                       : "रिया अभी उत्तर पूरा नहीं कर सकी। आपका संदेश सुरक्षित है।",
                 });
               } finally {
@@ -95,10 +96,10 @@ export const Route = createFileRoute("/api/chat")({
             {
               error:
                 error instanceof GatewayError && error.httpStatus === 402
-                  ? "AI क्रेडिट उपलब्ध नहीं हैं।"
+                  ? aiPaymentMessage
                   : "AI अनुरोध शुरू नहीं हुआ। लॉगिन और इंटरनेट जाँचें।",
             },
-            { status: 503 },
+            { status: error instanceof GatewayError && error.httpStatus === 402 ? 402 : 503 },
           );
         }
       },

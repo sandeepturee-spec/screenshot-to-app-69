@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { voiceErrorMessage } from "@/lib/ai-errors";
 
 export type LiveEvent = {
   type: string;
@@ -98,7 +99,7 @@ export function useLiveVoice(options: {
         } else if (["app.error", "gateway.error", "error"].includes(event.type)) {
           setCall((previous) => ({
             ...previous,
-            error: event.error?.message ?? "वॉइस अनुरोध पूरा नहीं हुआ। फिर कोशिश करें।",
+            error: voiceErrorMessage(event.error?.message),
           }));
         }
         try {

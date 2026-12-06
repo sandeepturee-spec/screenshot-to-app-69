@@ -36,6 +36,7 @@ use the editor.
 - Store long-term facts separately from browser-only conversations; all memory writes use authenticated, owner-scoped server functions with explicit per-save consent and separate sensitive consent, and chat/Live read approved facts server-side without memory-writing tools.
 - Keep topic chat IDs in dedicated `/chat/$threadId` URLs and store each thread's UIMessage parts in browser storage; conversation history must not enter the account database.
 - Keep AI calls behind server-only Gateway SDK boundaries and verify user sessions before text inference or Live startup; keys must never enter browser code.
+- Map payment failures through shared client-safe error text and preserve HTTP 402 for chat; never automatically retry failed Live startup because a retry may create a billable session.
 - Use owner-scoped workspace records for tasks, notes, goals, brand plans and expenses; verify mutations and request deletion/completion confirmation before reporting success.
 - Preserve the bundled Live relay/hook lifecycle and client delegation, including explicit Stop, microphone cleanup, heartbeats and final usage draining; voice transport must not be recreated on caption changes.
 - Compose chat from installed AI Elements registry primitives; source registry installation is used because the shadcn CLI's dependency resolution fails in this environment.

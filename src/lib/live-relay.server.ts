@@ -1,9 +1,11 @@
 import { authenticatedAIClient } from "./ai-auth.server";
 import { voiceStyleInstructions, assistantInstructions } from "./riya-rules";
 import { readMemoryContext } from "./memories.server";
+import { aiPaymentMessage } from "./ai-errors";
 
 import {
   connectLive,
+  GatewayError,
   streamResponse,
   type LiveCommand,
   type LiveEvent,
@@ -651,7 +653,14 @@ export function bindLiveConnection(
                 emit({
                   type: "app.error",
                   error: {
-                    message: error instanceof Error ? error.message : "Voice startup failed",
+                    message:
+                      error instanceof GatewayError && error.httpStatus === 402
+                        ? aiPaymentMessage
+                        : error instanceof GatewayError
+                          ? "वॉइस सेवा ने अनुरोध स्वीकार नहीं किया। फिर कोशिश करें।"
+                          : error instanceof Error
+                            ? error.message
+                            : "वॉइस शुरू नहीं हुई।",
                   },
                 });
               stop();

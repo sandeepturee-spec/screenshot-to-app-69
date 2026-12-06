@@ -6,11 +6,14 @@ vi.mock("@tanstack/react-start", () => ({ useServerFn: () => vi.fn() }));
 vi.mock("@/lib/memories.functions", () => ({ saveMemory: vi.fn() }));
 afterEach(cleanup);
 beforeAll(() => {
-  vi.stubGlobal("ResizeObserver", class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-  });
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
 });
 describe("Memory approval applies to the reviewed content", () => {
   it("revokes permission when the user changes the detail", () => {
@@ -22,7 +25,7 @@ describe("Memory approval applies to the reviewed content", () => {
         />
       </QueryClientProvider>,
     );
-    const permission = screen.getByRole("checkbox", { name: "याद रखने की अनुमति", exact: true });
+    const permission = screen.getByRole("checkbox", { name: "याद रखने की अनुमति" });
     fireEvent.click(permission);
     expect(permission).toBeChecked();
     fireEvent.change(screen.getByRole("textbox", { name: "याद रखने की बात" }), {
@@ -44,11 +47,7 @@ describe("Memory approval applies to the reviewed content", () => {
         />
       </QueryClientProvider>,
     );
-    expect(
-      screen.getByRole("checkbox", { name: "याद रखने की अनुमति", exact: true }),
-    ).not.toBeChecked();
-    expect(
-      screen.getByRole("checkbox", { name: "संवेदनशील जानकारी की अनुमति", exact: true }),
-    ).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "याद रखने की अनुमति" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "संवेदनशील जानकारी की अनुमति" })).not.toBeChecked();
   });
 });

@@ -1,6 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useLiveVoice } from "@/hooks/use-live-voice";
+import { aiPaymentMessage } from "@/lib/ai-errors";
 
 describe("voice startup cleanup", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -153,5 +154,60 @@ describe("voice startup cleanup", () => {
     expect(track.stop).toHaveBeenCalled();
     expect(pause).toHaveBeenCalled();
     expect(audio.srcObject).toBeNull();
+  });
+
+  it("shows payment guidance, stops the microphone and never retries automatically", async () => {
+    const track = { stop: vi.fn(), addEventListener: vi.fn(), enabled: true };
+    vi.stubGlobal("navigator", {
+      mediaDevices: {
+        getUserMedia: async () => ({ getTracks: () => [track], getAudioTracks: () => [track] }),
+      },
+    });
+    class Peer {
+      iceGatheringState = "complete";
+      localDescription = { sdp: "offer" };
+      addTrack = vi.fn();
+      addEventListener = vi.fn();
+      close = vi.fn();
+      createDataChannel = () => ({ addEventListener: vi.fn(), close: vi.fn() });
+      createOffer = async () => ({ type: "offer", sdp: "offer" });
+      setLocalDescription = async () => {};
+    }
+    let socket: Socket | undefined;
+    const created = vi.fn();
+    class Socket {
+      static OPEN = 1;
+      readyState = 1;
+      onopen?: () => void;
+      onmessage?: (event: { data: string }) => void;
+      send = vi.fn();
+      close = vi.fn();
+      constructor() {
+        socket = this;
+        created();
+      }
+    }
+    vi.stubGlobal("RTCPeerConnection", Peer);
+    vi.stubGlobal("WebSocket", Socket);
+    const hook = mount();
+    await act(async () => hook.result.current.start());
+    await act(async () => {
+      socket?.onopen?.();
+      socket?.onmessage?.({
+        data: JSON.stringify({
+          type: "app.error",
+          error: {
+            message:
+              "AI Gateway rejected the request for payment reasons. Ask the workspace owner to review credits and pending generations.",
+          },
+        }),
+      });
+    });
+    expect(hook.result.current.error).toBe(aiPaymentMessage);
+    expect(track.stop).toHaveBeenCalled();
+    expect(hook.result.current.hasConnected).toBe(false);
+    await act(async () => vi.advanceTimersByTimeAsync(15_000));
+    expect(hook.result.current.status).toBe("closed");
+    expect(created).toHaveBeenCalledTimes(1);
   });
 });
