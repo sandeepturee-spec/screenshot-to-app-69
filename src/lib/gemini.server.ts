@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const geminiModel = "gemini-2.5-flash-lite";
+export const geminiModel = "gemini-3.5-flash-lite";
 export const geminiMissingKey =
   "Gemini की मुफ्त API कुंजी अभी नहीं जोड़ी गई है। खाते के मालिक को Google AI Studio की कुंजी सुरक्षित रूप से जोड़नी होगी।";
 export class GeminiError extends Error {
