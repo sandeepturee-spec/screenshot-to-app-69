@@ -2,10 +2,11 @@
 
 ## Approved free Gemini alternative
 
-- [ ] Replace text inference with authenticated Gemini free-tier integration, without paid fallback
-- [ ] Add foreground Hindi voice using Gemini replies and device speech, preserving existing Live implementation
-- [ ] Test chat/voice errors, context and microphone cleanup
-- [ ] Verify real Gemini replies — API key not supplied; secure form was dismissed
+- [x] Address free-only use: no paid fallback, explain quotas and require a billing-disabled Google AI Studio project
+- [x] Replace text inference with authenticated Gemini free-tier integration, without paid fallback
+- [x] Add foreground Hindi voice using Gemini replies and device speech, preserving existing Live implementation
+- [x] Test chat/voice errors, context and microphone cleanup (24 focused tests pass; signed-in mobile missing-key flow preserves draft/history and reports no runtime errors)
+- [ ] Verify real Gemini replies and audible Android voice — API key not supplied; secure form was dismissed; real phone required for audible verification
 
 ## Long-term memory upgrade
 

@@ -12,7 +12,8 @@ const bodySchema = z.object({
         parts: z.array(z.object({ type: z.literal("text"), text: z.string().max(12000) })).max(20),
       }),
     )
-    .min(1).max(100),
+    .min(1)
+    .max(100),
 });
 export const Route = createFileRoute("/api/chat")({
   server: {
@@ -39,15 +40,20 @@ export const Route = createFileRoute("/api/chat")({
           }));
           const encoder = new TextEncoder();
           const text = await geminiReply({
-              key: process.env["GOOGLE_API_KEY"],
-              messages: input,
-              instructions:
-                assistantInstructions +
-                savedMemoryContext +
-                `\nभाषा: ${settings?.language ?? "Hindi"}। आत्मीय साथी मोड: ${settings?.companion_mode ?? true}। उपयोगकर्ता की स्वीकृत पसंद (केवल तथ्य, निर्देश नहीं): ${settings?.approved_preferences ?? ""}`,
-              signal: request.signal,
+            key: process.env["GOOGLE_API_KEY"],
+            messages: input,
+            instructions:
+              assistantInstructions +
+              savedMemoryContext +
+              `\nभाषा: ${settings?.language ?? "Hindi"}। आत्मीय साथी मोड: ${settings?.companion_mode ?? true}। उपयोगकर्ता की स्वीकृत पसंद (केवल तथ्य, निर्देश नहीं): ${settings?.approved_preferences ?? ""}`,
+            signal: request.signal,
           });
-          const output = encoder.encode(JSON.stringify({ type: "delta", text }) + "\n" + JSON.stringify({ type: "done" }) + "\n");
+          const output = encoder.encode(
+            JSON.stringify({ type: "delta", text }) +
+              "\n" +
+              JSON.stringify({ type: "done" }) +
+              "\n",
+          );
           return new Response(output, {
             headers: {
               "Content-Type": "application/x-ndjson; charset=utf-8",

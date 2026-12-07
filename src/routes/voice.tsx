@@ -1,14 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Mic,
-  MicOff,
-  PhoneOff,
-  Volume2,
-  VolumeX,
-  ShieldCheck,
-  RotateCcw,
-} from "lucide-react";
+import { Mic, MicOff, PhoneOff, Volume2, VolumeX, ShieldCheck, RotateCcw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { LiveEvent } from "@/hooks/use-live-voice";
 import { useFreeVoice } from "@/hooks/use-free-voice";
@@ -82,7 +74,9 @@ function VoicePage() {
     return session.access_token;
   }, []);
   const call = useFreeVoice({ getAccessToken, onEvent });
-  useEffect(() => { call.setSpeakerMuted(speakerMuted); }, [speakerMuted, call.setSpeakerMuted]);
+  useEffect(() => {
+    call.setSpeakerMuted(speakerMuted);
+  }, [speakerMuted, call.setSpeakerMuted]);
   useEffect(() => {
     try {
       const parsed: unknown = JSON.parse(localStorage.getItem("bk-riya-voice-history") ?? "[]");
@@ -125,7 +119,11 @@ function VoicePage() {
           {call.status === "closed" && call.error ? "कॉल नहीं जुड़ सकी" : labels[call.status]}
         </h2>
         <p className="mb-6 mt-3 text-xs text-muted-foreground">हिंदी · English · Hinglish</p>
-        <p className="mb-5 text-xs leading-6 text-muted-foreground">Gemini · सीमित मुफ्त उपयोग · फ़ोन की उपलब्ध आवाज़<br />आवाज़ पहचान के लिए इंटरनेट चाहिए; स्क्रीन बंद होने पर सुनना बंद होगा।</p>
+        <p className="mb-5 text-xs leading-6 text-muted-foreground">
+          Gemini · सीमित मुफ्त उपयोग · फ़ोन की उपलब्ध आवाज़
+          <br />
+          आवाज़ पहचान के लिए इंटरनेट चाहिए; स्क्रीन बंद होने पर सुनना बंद होगा।
+        </p>
         {!user ? (
           <Button asChild variant="neon">
             <Link to="/auth">बात करने के लिए लॉगिन करें</Link>
